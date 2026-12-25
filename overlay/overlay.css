@@ -1,0 +1,55 @@
+/* Loaded after style.css, only inside the desktop overlay. */
+.overlay header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 54px;
+  margin-bottom: 10px;
+  background: var(--bg);
+  /* Cover the page padding on both sides. */
+  box-shadow:
+    -80px 0 var(--bg),
+    80px 0 var(--bg),
+    0 1px var(--line);
+  clip-path: inset(0 -80px -1px);
+  -webkit-app-region: drag;
+}
+.overlay .eyebrow {
+  display: none;
+}
+.overlay .brand img {
+  width: 34px;
+}
+.overlay h1 {
+  font-size: 23px;
+}
+.overlay nav button {
+  min-height: 38px;
+}
+.overlay .map {
+  scroll-margin-top: 64px;
+}
+.overlay .bar {
+  top: 54px;
+}
+.overlay :is(header button, dialog) {
+  -webkit-app-region: no-drag;
+}
+/* Selecting an area replaces the clipboard button. Ctrl+V still works. */
+.overlay [data-act='capture'] {
+  display: none;
+}
+.overlay-keys {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px 18px;
+  margin: 14px 0;
+}
+.overlay-keys button {
+  min-width: 170px;
+}
+.overlay-keys .active {
+  border-color: var(--bright);
+  color: var(--bright);
+}

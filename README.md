@@ -14,11 +14,15 @@
   · <a href="#try-a-turn">Example</a>
   · <a href="#recover-a-crowded-temple">Too many Paths?</a>
   · <a href="#paste-a-screenshot">Screenshots</a>
+  · <a href="#use-the-overlay">Overlay</a>
   · <a href="#atziri-rush">Rush</a>
   · <a href="#farm-the-temple">Farming</a>
 </p>
 
 [![A solved turn with four numbered placements, a B4 upgrade, B6 protection and the resulting temple bonuses](docs/images/turn.jpg)](https://honorcodes.github.io/a-temple-solver/)
+
+> [!NOTE]
+> This fork of [HonorCodes/a-temple-solver](https://github.com/HonorCodes/a-temple-solver) adds a [desktop overlay for Windows](#use-the-overlay). The links to the online solver open the original, which runs in your browser without the overlay.
 
 ## Pick a strategy
 
@@ -63,6 +67,8 @@ Monster item rarity rises from **25% to 52%**. Monster packs fall from **33% to 
 If you skip the entire hand, hold **Ctrl** and click **Run Temple** or accept the controller prompt. Unused cards expire.
 
 ### Paste a screenshot
+
+Playing on Windows? The [overlay](#use-the-overlay) takes the screenshot for you.
 
 Open the Temple Console with your cards and medallions visible. Paste a screenshot anywhere in the planner with **Ctrl+V** or **⌘V**, or select **Paste screenshot** to choose a file. Keep Atziri or the entrance in the frame and move the cursor off the board to hide tooltips.
 
@@ -320,9 +326,41 @@ Your temple and settings stay in this browser on this device. Clearing site data
 
 </details>
 
+## Use the overlay
+
+The desktop overlay opens the solver on top of the game. Press a keybind, drag over the Temple Console and read the plan without switching windows. It needs Windows and [Node.js](https://nodejs.org/) 20 or later.
+
+```sh
+git clone https://github.com/debooy/a-temple-solver.git
+cd a-temple-solver
+npm install
+npm start
+```
+
+After the first time, `npm start` is enough.
+
+Set the game to **Windowed Fullscreen**. Nothing can draw over exclusive fullscreen.
+
+| Default keybind | Action |
+| --- | --- |
+| **Ctrl + Alt + T** | Freeze the screen and select an area. Press it again to cancel. |
+| **Ctrl + Alt + H** | Show or hide the overlay. |
+| **Enter** | While selecting, repeat the last area. |
+| **Esc** or right-click | While selecting, cancel. |
+
+Change the first two with the keyboard button in the overlay. The overlay stays in the system tray until you select **Quit** there.
+
+1. Open the Temple Console and move the cursor off the board to hide tooltips.
+2. Press the keybind. Drag from the room cards on the left to the medallions on the right. Go right up to the screen edge so the medallion list isn’t treated as cropped.
+3. If every slot was read, the plan opens right away. Otherwise check the highlighted slots first. **Undo** reverts the import.
+
+Drag the overlay by its title bar and resize it from any edge. It remembers its position, your keybinds and the last area.
+
+The overlay takes a picture of your screen when you press the keybind and reads it on this device. It doesn’t read game memory or send input to the game. Its temple is saved separately from the one in your browser.
+
 ## Run locally
 
-Serve the repository directory with Python 3. There is no build step.
+To use the solver in a browser instead, serve the repository directory with Python 3. There is no build step.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
@@ -333,6 +371,8 @@ Open [localhost:8000](http://localhost:8000/). Run the tests with a recent versi
 ```sh
 node --test
 ```
+
+The overlay is an Electron app in [`overlay/`](overlay). It loads the same page and adds the keybinds, area selector and window.
 
 ## License
 

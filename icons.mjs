@@ -1,6 +1,7 @@
 import { biomes } from './rooms.mjs'
 const drawings = {
   camera: 'M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  keyboard: 'M2 6h20v12H2zM6 10h.1M10 10h.1M14 10h.1M18 10h.1M7.5 14h9',
   clipboard: 'M8 5H5v16h14V5h-3M8 3h8v5H8zM9 12h6M9 16h4',
   upload: 'M12 16V3M6 9l6-6 6 6M3 15v6h18v-6',
   undo: 'M8 4 3 9l5 5M3 9h10a7 7 0 0 1 0 14h-3',

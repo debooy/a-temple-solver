@@ -13,7 +13,8 @@ const formats = ['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/b
 const accepted = formats.join(',')
 let dispose
 
-export function openCapture({ state, plan, file, modal, dialog, name, titleOf, roman, apply }) {
+export function openCapture(options) {
+  const { state, plan, file, modal, dialog, name, titleOf, roman, apply, reselect } = options
   dispose?.()
   const session = new AbortController()
   const { signal } = session
@@ -27,6 +28,7 @@ export function openCapture({ state, plan, file, modal, dialog, name, titleOf, r
     next,
     check,
     reading = 0
+  let auto = options.auto
   const selected = new Set()
   dispose = () => {
     session.abort()
@@ -58,7 +60,8 @@ export function openCapture({ state, plan, file, modal, dialog, name, titleOf, r
       ${message ? '<p role="alert" class="warning">' + message + '</p>' : ''}
       <div class="capture-actions">
         ${navigator.clipboard?.read ? action('clipboard', icon('clipboard') + ' Use clipboard', 'secondary') : ''}
-        ${action('upload', icon('upload') + ' Upload screenshot', 'primary')}
+        ${action('upload', icon('upload') + ' Upload screenshot', reselect ? 'secondary' : 'primary')}
+        ${reselect ? action('reselect', icon('camera') + ' Select area', 'primary') : ''}
       </div>
       <input type="file" hidden accept="${accepted}">
       <p class="capture-note">Processed on this device. Images aren’t saved.</p>`,
@@ -209,6 +212,10 @@ export function openCapture({ state, plan, file, modal, dialog, name, titleOf, r
       next.phase === 'plan' &&
       next.hand.length &&
       (!next.rush || bossRoute(next.board).tiles.length)
+    if (auto) {
+      auto = false
+      if (solve && clean()) return submit(true, true)
+    }
     const missing = keys
       .filter((k) => !result[k])
       .map((k) => headings[k])
@@ -242,6 +249,20 @@ export function openCapture({ state, plan, file, modal, dialog, name, titleOf, r
       </div>`,
     )
     modal.querySelector('.primary:enabled')?.focus({ preventScroll: true })
+  }
+  // Skip the check only when nothing was hidden, cropped or left to the saved temple.
+  function clean() {
+    return (
+      state.phase !== 'review' &&
+      selected.has('board') &&
+      selected.has('hand') &&
+      (result.inventory ? selected.has('inventory') : !state.inventory.length) &&
+      saved.every((_, i) => Object.hasOwn(result.board, i))
+    )
+  }
+  function submit(solve, automatic = false) {
+    modal.close()
+    apply(solve ? { ...next, phase: 'review', redraw: 0 } : next, automatic)
   }
   function position(key, i) {
     if (key !== 'board') return result[key].positions?.[i]
@@ -413,8 +434,10 @@ export function openCapture({ state, plan, file, modal, dialog, name, titleOf, r
           return modal.querySelector('input[type=file]').click()
         case 'clipboard':
           return clipboard()
+        case 'reselect':
+          return reselect()
         case 'restart':
-          return openCapture({ state, plan, modal, dialog, name, titleOf, roman, apply })
+          return reselect ? reselect() : openCapture({ ...options, file: null })
         case 'check':
           return edit(...check[0])
         case 'board':
@@ -439,8 +462,7 @@ export function openCapture({ state, plan, file, modal, dialog, name, titleOf, r
         case 'only':
         case 'apply':
           if (!next || next === base) return
-          modal.close()
-          apply(hit.hasAttribute('data-solve') ? { ...next, phase: 'review', redraw: 0 } : next)
+          submit(hit.hasAttribute('data-solve'))
       }
     },
     { signal },
@@ -451,7 +473,7 @@ export function openCapture({ state, plan, file, modal, dialog, name, titleOf, r
     (event) => {
       event.preventDefault()
       const image = event.dataTransfer.files[0]
-      if (image) openCapture({ state, plan, file: image, modal, dialog, name, titleOf, roman, apply })
+      if (image) openCapture({ ...options, file: image })
     },
     { signal },
   )

@@ -62,7 +62,8 @@ const undo = [],
   redo = []
 const mobile = () => matchMedia('(max-width:800px)').matches
 function reveal(selector) {
-  if (mobile()) $(selector).scrollIntoView({ block: 'start' })
+  // The overlay keeps the numbered board in view beside the game.
+  if (mobile()) $(globalThis.overlay ? '.map' : selector).scrollIntoView({ block: 'start' })
 }
 const roman = ['', 'I', 'II', 'III', 'IV']
 const upgradeTiers = (room) => roman[room.t - 1] + ' → ' + roman[room.t]
@@ -1582,7 +1583,7 @@ function dialog(title, html) {
   target.focus({ preventScroll: true })
 }
 let captureRequest = 0
-async function capture(file) {
+async function capture(file, options) {
   if ($('[data-act="capture"]').hidden || (modal.open && !modal.querySelector('.capture'))) return
   const request = ++captureRequest
   const snapshot = state
@@ -1591,6 +1592,7 @@ async function capture(file) {
     if (request !== captureRequest || state !== snapshot) return
     if (modal.open && !modal.querySelector('.capture')) return
     openCapture({
+      ...options,
       state,
       plan,
       file,
@@ -1599,12 +1601,13 @@ async function capture(file) {
       name,
       titleOf,
       roman,
-      apply(next) {
+      apply(next, automatic) {
         if (state !== snapshot) return
         brush = null
         enlarged = false
         change(next)
         reveal(next.phase === 'plan' && !next.run ? '.controls' : '.map')
+        if (automatic) notify('Read every slot. Use Undo if anything looks wrong.')
       },
     })
   } catch {
@@ -2484,3 +2487,7 @@ try {
 $('#snakeBanner').hidden = !$('#updateBanner').hidden || state.bannerDismissed
 render()
 checkArchitect()
+if (globalThis.overlay) {
+  const { connect } = await import('./overlay/page.mjs')
+  connect({ capture, dialog, modal, notify })
+}

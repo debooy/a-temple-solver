@@ -1,0 +1,89 @@
+:root {
+  color-scheme: dark;
+  font: 15px/1.5 'Segoe UI', system-ui, sans-serif;
+  color: #f5eee3;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: #000;
+  cursor: crosshair;
+  user-select: none;
+}
+#shot {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+}
+#shade {
+  position: fixed;
+  inset: 0;
+  background: rgb(8 6 5 / 0.5);
+}
+#box {
+  position: fixed;
+  outline: 2px solid #ffdb9e;
+  box-shadow: 0 0 0 200vmax rgb(8 6 5 / 0.6);
+}
+#box.small {
+  outline-color: #b8b2aa;
+}
+.dragging #shade,
+.dragging #last,
+.dragging #tip {
+  display: none;
+}
+#last {
+  position: fixed;
+  border: 2px dashed rgb(230 193 133 / 0.75);
+  pointer-events: none;
+}
+#last span {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: rgb(16 15 16 / 0.85);
+  color: #ffdb9e;
+  font-size: 13px;
+}
+#tip {
+  position: fixed;
+  top: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 14px 22px;
+  border: 1px solid #59482f;
+  border-radius: 9px;
+  background: rgb(16 15 16 / 0.94);
+  pointer-events: none;
+}
+#tip strong {
+  color: #ffdb9e;
+  font:
+    21px Georgia,
+    serif;
+}
+#tip .keys {
+  display: flex;
+  gap: 18px;
+  color: #b8b2aa;
+  font-size: 13px;
+}
+kbd {
+  padding: 1px 6px;
+  border: 1px solid #59514a;
+  border-radius: 4px;
+  background: #1a1919;
+  color: #f5eee3;
+  font: inherit;
+}
